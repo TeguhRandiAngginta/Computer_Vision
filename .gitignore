@@ -1,0 +1,4 @@
+env_baru/
+env_clean/
+**/__pycache__/
+.vscode/

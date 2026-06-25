@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Utama - BISINDO.AI</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        body { background-color: #050b18; }
+    </style>
+</head>
+<body class="text-slate-100 antialiased font-sans">
+
+    {% include 'components/navbar.html' %}
+
+    <div class="flex pt-16">
+        {% include 'components/sidebar.html' %}
+
+        <main class="flex-1 min-h-screen p-8 ml-64 bg-slate-950">
+            
+            <div class="mb-8">
+                <h1 class="text-2xl font-bold text-white tracking-tight">Ringkasan Sistem AI</h1>
+                <p class="text-xs text-slate-400 mt-1">Status pipeline representasi spasio-temporal bahasa isyarat Indonesia.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-slate-900 border border-slate-800/80 p-5 rounded-2xl flex items-center justify-between shadow-md">
+                    <div>
+                        <p class="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Arsitektur Input</p>
+                        <h3 class="text-xl font-bold text-white mt-1">30 Frame Sekuens</h3>
+                        <p class="text-xs text-indigo-400 mt-1.5 flex items-center">
+                            Dimensi Waktu Terkunci
+                        </p>
+                    </div>
+                    <div class="bg-indigo-500/10 text-indigo-400 px-3 py-2 rounded-xl border border-indigo-500/10 text-xs font-mono font-bold">
+                        (30, Input)
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800/80 p-5 rounded-2xl flex items-center justify-between shadow-md">
+                    <div>
+                        <p class="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Ekstraksi Landmark</p>
+                        <h3 class="text-xl font-bold text-white mt-1">126 Fitur Koordinat</h3>
+                        <p class="text-xs text-emerald-400 mt-1.5 flex items-center">
+                            Multi-Hand (Kiri & Kanan)
+                        </p>
+                    </div>
+                    <div class="bg-emerald-500/10 text-emerald-400 px-3 py-2 rounded-xl border border-emerald-500/10 text-xs font-mono font-bold">
+                        126 Float
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800/80 p-5 rounded-2xl flex items-center justify-between shadow-md">
+                    <div>
+                        <p class="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Pipeline Data</p>
+                        <h3 class="text-xl font-bold text-white mt-1">Normalisasi Pusat</h3>
+                        <p class="text-xs text-slate-400 mt-1.5">
+                            Translasi Basis Wrist (0,0,0)
+                        </p>
+                    </div>
+                    <div class="bg-slate-800 text-slate-300 px-3 py-2 rounded-xl text-xs font-mono font-bold">
+                        Aktif
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800/80 rounded-2xl p-6 shadow-md">
+                <h2 class="text-base font-bold text-white mb-4">Status Deployment Model (.keras)</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-800 text-slate-400 text-[11px] font-bold uppercase tracking-wider">
+                                <th class="pb-3">Kategori Isyarat</th>
+                                <th class="pb-3">Arsitektur Neural</th>
+                                <th class="pb-3">Berkas Hasil Train</th>
+                                <th class="pb-3 text-right">Status Operasional</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-xs divide-y divide-slate-800 text-slate-300">
+                            <tr class="hover:bg-slate-800/20 transition-colors">
+                                <td class="py-3.5 font-semibold text-white">Isyarat Abjad (BISINDO)</td>
+                                <td class="py-3.5 font-mono text-slate-400 text-[11px]">BiLSTM + Self-Attention</td>
+                                <td class="py-3.5 text-slate-400">model_abjad.keras</td>
+                                <td class="py-3.5 text-right">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/10">Dynamic Live Stream</span>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-slate-800/20 transition-colors">
+                                <td class="py-3.5 font-semibold text-white">Isyarat Kata (Kosakata)</td>
+                                <td class="py-3.5 font-mono text-slate-400 text-[11px]">BiLSTM + Self-Attention</td>
+                                <td class="py-3.5 text-slate-400">model_kata.keras</td>
+                                <td class="py-3.5 text-right">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/10">Dynamic Live Stream</span>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-slate-800/20 transition-colors">
+                                <td class="py-3.5 font-semibold text-white">Isyarat Number (Angka)</td>
+                                <td class="py-3.5 font-mono text-slate-400 text-[11px]">BiLSTM + Self-Attention</td>
+                                <td class="py-3.5 text-slate-400">model_number.keras</td>
+                                <td class="py-3.5 text-right">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/10">Dynamic Live Stream</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+</body>
+</html>

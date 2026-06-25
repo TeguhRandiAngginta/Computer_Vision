@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collect Dataset - BISINDO.AI</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>body { background-color: #050b18; }</style>
+</head>
+<body class="text-slate-100 antialiased font-sans">
+
+    {% include 'components/navbar.html' %}
+
+    <div class="flex pt-16">
+        {% include 'components/sidebar.html' %}
+
+        <main class="flex-1 min-h-screen p-8 ml-64 bg-slate-950">
+            <div class="mb-6">
+                <h1 class="text-2xl font-bold text-white tracking-tight">Pengumpulan Dataset (.npy)</h1>
+                <p class="text-xs text-slate-400 mt-1">Rekam data sekuens landmark tangan 30 frame langsung ke subfolder kategori.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl h-fit space-y-5">
+                    <h2 class="text-sm font-bold text-white uppercase tracking-wider border-b border-slate-800 pb-2">Konfigurasi Rekaman</h2>
+                    
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-2">Pilih Kategori (Mode)</label>
+                        <select id="modeSelect" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
+                            <option value="abjad">Isyarat Abjad (A-Z)</option>
+                            <option value="kata">Isyarat Kata (Kosakata)</option>
+                            <option value="number">Isyarat Angka (Number)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-2">Nama Gerakan / Huruf / Angka</label>
+                        <input type="text" id="labelInput" placeholder="Contoh: A, gajah, atau 5" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
+                    </div>
+
+                    <button id="startCollectBtn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold py-3 px-4 rounded-xl transition-all shadow-lg shadow-indigo-600/10 cursor-pointer">
+                        Mulai Rekam Dataset
+                    </button>
+                    
+                    <button id="stopCollectBtn" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold py-2.5 px-4 rounded-xl transition-all hidden cursor-pointer">
+                        Matikan Kamera
+                    </button>
+                </div>
+
+                <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col items-center justify-center">
+                    <div id="videoContainer" class="w-full max-w-2xl aspect-video bg-slate-950 border border-slate-800 rounded-xl flex flex-col items-center justify-center overflow-hidden relative">
+                        <div id="placeholderText" class="text-center p-6">
+                            <svg class="w-12 h-12 text-slate-700 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                            </svg>
+                            <p class="text-sm font-medium text-slate-400">Kamera Belum Aktif</p>
+                            <p class="text-[11px] text-slate-600 mt-0.5">Isi konfigurasi di sebelah kiri lalu klik tombol rekam.</p>
+                        </div>
+
+                        <img id="cameraFeed" class="w-full h-full object-contain hidden" src="" alt="Live Camera Stream">
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const startBtn = document.getElementById('startCollectBtn');
+        const stopBtn = document.getElementById('stopCollectBtn');
+        const cameraFeed = document.getElementById('cameraFeed');
+        const placeholder = document.getElementById('placeholderText');
+        const modeSelect = document.getElementById('modeSelect');
+        const labelInput = document.getElementById('labelInput');
+
+        startBtn.addEventListener('click', () => {
+            const mode = modeSelect.value;
+            const label = labelInput.value.trim();
+
+            if (!label) {
+                alert('Tolong masukkan nama label/gerakan terlebih dahulu!');
+                return;
+            }
+
+            // Aktifkan feed video dengan memasukkan src endpoint generator Flask
+            cameraFeed.src = `/video_feed/collect/${mode}/${label}`;
+            cameraFeed.classList.remove('hidden');
+            placeholder.classList.add('hidden');
+            
+            startBtn.classList.add('hidden');
+            stopBtn.classList.remove('hidden');
+        });
+
+        stopBtn.addEventListener('click', () => {
+            // Hentikan streaming dengan mengosongkan parameter src
+            cameraFeed.src = '';
+            cameraFeed.classList.add('hidden');
+            placeholder.classList.remove('hidden');
+            
+            startBtn.classList.remove('hidden');
+            stopBtn.classList.add('hidden');
+        });
+    </script>
+</body>
+</html>

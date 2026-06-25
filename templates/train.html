@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Training Model - BISINDO.AI</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>body { background-color: #050b18; }</style>
+</head>
+<body class="text-slate-100 antialiased font-sans">
+
+    {% include 'components/navbar.html' %}
+
+    <div class="flex pt-16">
+        {% include 'components/sidebar.html' %}
+
+        <main class="flex-1 min-h-screen p-8 ml-64 bg-slate-950">
+            <div class="mb-8">
+                <h1 class="text-2xl font-bold text-white tracking-tight">Manajemen Pelatihan Deep Learning</h1>
+                <p class="text-xs text-slate-400 mt-1">Latih ulang model neural network BiLSTM + Attention menggunakan data koordinat ter-normalisasi terbaru.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                
+                <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl flex flex-col justify-between space-y-6">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-indigo-400 bg-indigo-500/10 border border-indigo-500/10 px-2.5 py-1 rounded-md uppercase font-mono">Mode Abjad</span>
+                            <div id="status-badge-abjad" class="text-[11px] font-medium text-slate-400 capitalize">Status: {{ status['abjad'] }}</div>
+                        </div>
+                        <h3 class="text-base font-bold text-white mt-3">Model Abjad A-Z</h3>
+                        <p class="text-xs text-slate-400 mt-1">Melatih model untuk mendeteksi sekuens abjad statis/dinamis BISINDO.</p>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div id="spinner-abjad" class="hidden flex items-center space-x-2 text-xs text-indigo-400">
+                            <div class="w-4 h-4 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+                            <span>Mengeksekusi Subprocess Python...</span>
+                        </div>
+                        <button onclick="triggerTraining('abjad')" id="btn-abjad" class="w-full bg-slate-800 hover:bg-indigo-600 hover:text-white border border-slate-700 text-slate-200 text-xs font-bold py-2.5 rounded-xl transition-all cursor-pointer">
+                            Mulai Training Abjad
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl flex flex-col justify-between space-y-6">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-indigo-400 bg-indigo-500/10 border border-indigo-500/10 px-2.5 py-1 rounded-md uppercase font-mono">Mode Kata</span>
+                            <div id="status-badge-kata" class="text-[11px] font-medium text-slate-400 capitalize">Status: {{ status['kata'] }}</div>
+                        </div>
+                        <h3 class="text-base font-bold text-white mt-3">Model Kosakata</h3>
+                        <p class="text-xs text-slate-400 mt-1">Melatih model untuk pengenalan kata utuh (contoh: elang, gajah, ular).</p>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div id="spinner-kata" class="hidden flex items-center space-x-2 text-xs text-indigo-400">
+                            <div class="w-4 h-4 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+                            <span>Mengeksekusi Subprocess Python...</span>
+                        </div>
+                        <button onclick="triggerTraining('kata')" id="btn-kata" class="w-full bg-slate-800 hover:bg-indigo-600 hover:text-white border border-slate-700 text-slate-200 text-xs font-bold py-2.5 rounded-xl transition-all cursor-pointer">
+                            Mulai Training Kata
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl flex flex-col justify-between space-y-6">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-indigo-400 bg-indigo-500/10 border border-indigo-500/10 px-2.5 py-1 rounded-md uppercase font-mono">Mode Number</span>
+                            <div id="status-badge-number" class="text-[11px] font-medium text-slate-400 capitalize">Status: {{ status['number'] }}</div>
+                        </div>
+                        <h3 class="text-base font-bold text-white mt-3">Model Angka</h3>
+                        <p class="text-xs text-slate-400 mt-1">Melatih model khusus deteksi representasi isyarat numerik.</p>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div id="spinner-number" class="hidden flex items-center space-x-2 text-xs text-indigo-400">
+                            <div class="w-4 h-4 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+                            <span>Mengeksekusi Subprocess Python...</span>
+                        </div>
+                        <button onclick="triggerTraining('number')" id="btn-number" class="w-full bg-slate-800 hover:bg-indigo-600 hover:text-white border border-slate-700 text-slate-200 text-xs font-bold py-2.5 rounded-xl transition-all cursor-pointer">
+                            Mulai Training Angka
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function triggerTraining(mode) {
+            const btn = document.getElementById(`btn-${mode}`);
+            const spinner = document.getElementById(`spinner-${mode}`);
+            
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+            spinner.classList.remove('hidden');
+
+            // 1. Kirim POST Request pemicu Threading ke Flask
+            fetch(`/api/train/${mode}`, { method: 'POST' })
+                .then(res => res.json())
+                .then(data => {
+                    console.log(data.message);
+                    // 2. Jalankan Polling setiap 2 detik untuk cek perkembangan
+                    checkStatusInterval(mode);
+                })
+                .catch(err => {
+                    alert('Gagal terhubung ke API Server.');
+                    btn.disabled = false;
+                    spinner.classList.add('hidden');
+                });
+        }
+
+        function checkStatusInterval(mode) {
+            const statusBadge = document.getElementById(`status-badge-${mode}`);
+            const btn = document.getElementById(`btn-${mode}`);
+            const spinner = document.getElementById(`spinner-${mode}`);
+
+            const interval = setInterval(() => {
+                fetch(`/api/train_status/${mode}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        statusBadge.innerText = `Status: ${data.status}`;
+                        
+                        // Jika statusnya bukan 'training' lagi, hentikan putaran cek status
+                        if (data.status === 'success' || data.status.startsWith('failed') || data.status.startsWith('error')) {
+                            clearInterval(interval);
+                            btn.disabled = false;
+                            btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                            spinner.classList.add('hidden');
+                            
+                            if(data.status === 'success') {
+                                alert(`Selamat! Training model [${mode.toUpperCase()}] berhasil diselesaikan.`);
+                            } else {
+                                alert(`Training model [${mode.toUpperCase()}] gagal.`);
+                            }
+                        }
+                    });
+            }, 2000);
+        }
+    </script>
+</body>
+</html>

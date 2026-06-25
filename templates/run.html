@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-time Inference - BISINDO.AI</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>body { background-color: #050b18; }</style>
+</head>
+<body class="text-slate-100 antialiased font-sans">
+
+    {% include 'components/navbar.html' %}
+
+    <div class="flex pt-16">
+        {% include 'components/sidebar.html' %}
+
+        <main class="flex-1 min-h-screen p-8 ml-64 bg-slate-950">
+            <div class="mb-6">
+                <h1 class="text-2xl font-bold text-white tracking-tight">Real-time Inference Engine</h1>
+                <p class="text-xs text-slate-400 mt-1">Uji keandalan model BiLSTM + Self-Attention membaca sekuensial gerakan dari webcam.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl h-fit space-y-5">
+                    <h2 class="text-sm font-bold text-white uppercase tracking-wider border-b border-slate-800 pb-2">Konfigurasi Engine</h2>
+                    
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-2">Pilih Model Terlatih</label>
+                        <select id="engineModeSelect" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
+                            <option value="abjad">Model Isyarat Abjad</option>
+                            <option value="kata">Model Isyarat Kata</option>
+                            <option value="number">Model Isyarat Angka</option>
+                        </select>
+                    </div>
+
+                    <button id="activateEngineBtn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold py-3 px-4 rounded-xl transition-all shadow-lg shadow-emerald-600/10 cursor-pointer">
+                        Aktifkan Kamera
+                    </button>
+                    
+                    <button id="deactivateEngineBtn" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold py-2.5 px-4 rounded-xl transition-all hidden cursor-pointer">
+                        Nonaktifkan Kamera
+                    </button>
+                </div>
+
+                <div class="lg:col-span-3 bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col items-center justify-center">
+                    <div class="w-full max-w-2xl aspect-video bg-slate-950 border border-slate-800 rounded-xl flex flex-col items-center justify-center overflow-hidden relative">
+                        
+                        <div id="enginePlaceholder" class="text-center p-6">
+                            <div class="bg-slate-900/60 p-4 rounded-full w-fit mx-auto mb-3 border border-slate-800">
+                                <svg class="w-8 h-8 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                                </svg>
+                            </div>
+                            <p class="text-sm font-medium text-slate-400">Engine Deteksi Idle</p>
+                            <p class="text-[11px] text-slate-600 mt-0.5">Pilih model di panel kiri dan klik aktifkan kamera untuk memulai deteksi.</p>
+                        </div>
+
+                        <img id="inferenceStream" class="w-full h-full object-contain hidden" src="" alt="Real-time Deep Learning Stream">
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const activateBtn = document.getElementById('activateEngineBtn');
+        const deactivateBtn = document.getElementById('deactivateEngineBtn');
+        const streamImg = document.getElementById('inferenceStream');
+        const placeholder = document.getElementById('enginePlaceholder');
+        const modeSelect = document.getElementById('engineModeSelect');
+
+        activateBtn.addEventListener('click', () => {
+            const selectedMode = modeSelect.value;
+            
+            // Hubungkan src gambar dengan endpoint real-time inference Flask
+            streamImg.src = `/video_feed/run/${selectedMode}`;
+            streamImg.classList.remove('hidden');
+            placeholder.classList.add('hidden');
+            
+            activateBtn.classList.add('hidden');
+            deactivateBtn.classList.remove('hidden');
+            modeSelect.disabled = true; // Kunci dropdown saat kamera berjalan
+        });
+
+        deactivateBtn.addEventListener('click', () => {
+            // Putuskan stream
+            streamImg.src = '';
+            streamImg.classList.add('hidden');
+            placeholder.classList.remove('hidden');
+            
+            activateBtn.classList.remove('hidden');
+            deactivateBtn.classList.add('hidden');
+            modeSelect.disabled = false;
+        });
+    </script>
+</body>
+</html>
